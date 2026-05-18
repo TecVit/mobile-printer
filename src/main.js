@@ -11,9 +11,8 @@ const fs = require('fs');
 const IS_PACKED = app.isPackaged;
 
 // Arquivos read-only (empacotados dentro do AppImage/resources)
-const RESOURCE_DIR = IS_PACKED ? process.resourcesPath : path.join(__dirname, '..');
-const CONFIG_FILE = path.join(RESOURCE_DIR, 'printer.config.json');
-const SA_FILE = path.join(RESOURCE_DIR, 'service-account.json');
+const CONFIG_FILE = path.join(app.getPath('userData'), 'printer.config.json');
+const SA_FILE = path.join(app.getPath('userData'), 'service-account.json');
 
 // Arquivos graváveis ficam em ~/.config/impressora-cantina/
 const USER_DATA_DIR = app.getPath('userData'); // ~/.config/impressora-cantina
