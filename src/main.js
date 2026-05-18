@@ -5,30 +5,30 @@
 
 const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell } = require('electron');
 const path = require('path');
-const fs   = require('fs');
+const fs = require('fs');
 
 // ─── Paths ────────────────────────────────────────────────────
-const IS_PACKED    = app.isPackaged;
+const IS_PACKED = app.isPackaged;
 
 // Arquivos read-only (empacotados dentro do AppImage/resources)
 const RESOURCE_DIR = IS_PACKED ? process.resourcesPath : path.join(__dirname, '..');
-const CONFIG_FILE  = path.join(RESOURCE_DIR, 'printer.config.json');
-const SA_FILE      = path.join(RESOURCE_DIR, 'serviceAccount.json');
+const CONFIG_FILE = path.join(RESOURCE_DIR, 'printer.config.json');
+const SA_FILE = path.join(RESOURCE_DIR, 'service-account.json');
 
 // Arquivos graváveis ficam em ~/.config/impressora-cantina/
 const USER_DATA_DIR = app.getPath('userData'); // ~/.config/impressora-cantina
-const PRINTED_FILE  = path.join(USER_DATA_DIR, 'printed.json');
+const PRINTED_FILE = path.join(USER_DATA_DIR, 'printed.json');
 
 // Garante que a pasta existe
 fs.mkdirSync(USER_DATA_DIR, { recursive: true });
 
 // ─── Estado global ────────────────────────────────────────────
-let tray         = null;
-let win          = null;
+let tray = null;
+let win = null;
 let daemonStatus = 'iniciando';
-let daemonMsg    = 'Iniciando...';
+let daemonMsg = 'Iniciando...';
 let pedidosCount = 0;
-let daemon       = null;
+let daemon = null;
 
 // ─── Evita múltiplas instâncias ───────────────────────────────
 const gotLock = app.requestSingleInstanceLock();
@@ -101,8 +101,8 @@ function enviarStatus() {
   if (win && !win.isDestroyed()) {
     win.webContents.send('status-update', {
       status: daemonStatus,
-      msg:    daemonMsg,
-      count:  pedidosCount,
+      msg: daemonMsg,
+      count: pedidosCount,
       config: fs.existsSync(CONFIG_FILE)
         ? JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'))
         : null,
@@ -112,7 +112,7 @@ function enviarStatus() {
 
 function setStatus(status, msg) {
   daemonStatus = status;
-  daemonMsg    = msg;
+  daemonMsg = msg;
   atualizarTray();
   enviarStatus();
   console.log(`[${status.toUpperCase()}] ${msg}`);
@@ -127,15 +127,15 @@ async function iniciarDaemon() {
     return;
   }
   if (!fs.existsSync(SA_FILE)) {
-    setStatus('erro', 'serviceAccount.json não encontrado');
+    setStatus('erro', 'service-account.json não encontrado');
     return;
   }
 
   try {
     daemon = require('./daemon');
     await daemon.iniciar({
-      configFile:  CONFIG_FILE,
-      saFile:      SA_FILE,
+      configFile: CONFIG_FILE,
+      saFile: SA_FILE,
       printedFile: PRINTED_FILE,   // << gravável em userData
       onStatus: (status, msg) => setStatus(status, msg),
       onPedidoImpresso: () => { pedidosCount++; enviarStatus(); },
@@ -146,10 +146,10 @@ async function iniciarDaemon() {
 }
 
 // ─── IPC ─────────────────────────────────────────────────────
-ipcMain.on('get-status',    () => enviarStatus());
+ipcMain.on('get-status', () => enviarStatus());
 ipcMain.on('fechar-janela', () => win && win.hide());
-ipcMain.on('sair-app',      () => app.exit(0));
-ipcMain.on('abrir-pasta',   () => shell.openPath(USER_DATA_DIR));
+ipcMain.on('sair-app', () => app.exit(0));
+ipcMain.on('abrir-pasta', () => shell.openPath(USER_DATA_DIR));
 
 // ─── App lifecycle ────────────────────────────────────────────
 app.whenReady().then(() => {
@@ -157,7 +157,7 @@ app.whenReady().then(() => {
   criarJanela();
   criarTray();
   iniciarDaemon();
-  
+
   setTimeout(() => toggleJanela(), 1500);
 });
 

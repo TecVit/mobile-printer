@@ -1,7 +1,0 @@
-{
-  "port": "/dev/rfcomm0",
-  "mac": "86:67:7A:C2:97:60",
-  "baudRate": 9600,
-  "paperWidth": 32,
-  "printerType": "EPSON"
-}
