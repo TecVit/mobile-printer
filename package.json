@@ -19,9 +19,8 @@
       "!node_modules/electron-builder/**/*"
     ],
     "extraResources": [
-      { "from": "serviceAccount.json", "to": "serviceAccount.json" },
-      { "from": "printer.config.json", "to": "printer.config.json" },
-      { "from": "printed.json",        "to": "printed.json", "filter": ["**/*"] }
+      { "from": "service-account.json", "to": "service-account.json" },
+      { "from": "printer.config.json", "to": "printer.config.json" }
     ],
     "linux": {
       "target": "AppImage",

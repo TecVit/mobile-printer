@@ -6,16 +6,33 @@
 const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+function migrarConfigs() {
+  const arquivos = [
+    'printer.config.json',
+    'service-account.json'
+  ];
 
-// ─── Paths ────────────────────────────────────────────────────
-const IS_PACKED = app.isPackaged;
+  for (const nome of arquivos) {
+    const destino = path.join(USER_DATA_DIR, nome);
 
-// Arquivos read-only (empacotados dentro do AppImage/resources)
+    if (fs.existsSync(destino)) continue;
+
+    const origem = path.join(process.resourcesPath, nome);
+
+    if (fs.existsSync(origem)) {
+      fs.copyFileSync(origem, destino);
+      console.log(`[COPIADO] ${nome}`);
+    } else {
+      console.log(`[NAO ENCONTRADO] ${origem}`);
+    }
+  }
+}
+
 const CONFIG_FILE = path.join(app.getPath('userData'), 'printer.config.json');
 const SA_FILE = path.join(app.getPath('userData'), 'service-account.json');
 
 // Arquivos graváveis ficam em ~/.config/impressora-cantina/
-const USER_DATA_DIR = app.getPath('userData'); // ~/.config/impressora-cantina
+const USER_DATA_DIR = app.getPath('userData');
 const PRINTED_FILE = path.join(USER_DATA_DIR, 'printed.json');
 
 // Garante que a pasta existe
@@ -37,8 +54,8 @@ app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
 // ─── Cria janela principal ────────────────────────────────────
 function criarJanela() {
   win = new BrowserWindow({
-    width: 420,
-    height: 520,
+    width: 630,
+    height: 780,
     resizable: false,
     show: false,
     frame: false,
@@ -53,7 +70,23 @@ function criarJanela() {
 
   win.loadFile(path.join(__dirname, 'index.html'));
   win.on('blur', () => win.hide());
-  win.on('close', (e) => { e.preventDefault(); win.hide(); });
+  
+  let quitting = false;
+
+  app.on('before-quit', () => {
+    quitting = true;
+  });
+
+  win.on('close', (e) => {
+    if (!quitting) {
+      e.preventDefault();
+      win.hide();
+    }
+  });
+
+  app.on('window-all-closed', () => {
+    // mantém rodando na tray
+  });
 }
 
 // ─── Cria tray ────────────────────────────────────────────────
@@ -76,7 +109,7 @@ function atualizarTray() {
     { type: 'separator' },
     { label: 'Abrir painel', click: () => toggleJanela() },
     { type: 'separator' },
-    { label: 'Sair', click: () => app.exit(0) },
+    { label: 'Sair', click: () => app.quit() },
   ]);
   tray.setContextMenu(menu);
 }
@@ -153,6 +186,9 @@ ipcMain.on('abrir-pasta', () => shell.openPath(USER_DATA_DIR));
 // ─── App lifecycle ────────────────────────────────────────────
 app.whenReady().then(() => {
   app.setAppUserModelId('com.cantina.impressora');
+
+  migrarConfigs();
+
   criarJanela();
   criarTray();
   iniciarDaemon();

@@ -1,5 +1,5 @@
 {
-  "port": "/dev/rfcomm0",
+  "port": "COM4",
   "mac": "86:67:7A:C2:97:60",
   "baudRate": 9600,
   "paperWidth": 32,
